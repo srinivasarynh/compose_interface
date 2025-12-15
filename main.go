@@ -1,0 +1,51 @@
+package main
+
+import (
+	"bytes"
+	"encoding/hex"
+	"fmt"
+	"io"
+)
+
+type HashReader interface {
+	io.Reader
+	hash() string
+}
+
+func main() {
+	payload := []byte("hello hi there")
+	hashAndBroadcast(NewhashReader(payload))
+}
+
+type hashReader struct {
+	*bytes.Reader
+	buf *bytes.Buffer
+}
+
+func NewhashReader(b []byte) *hashReader {
+	return &hashReader{
+		Reader: bytes.NewReader(b),
+		buf:    bytes.NewBuffer(b),
+	}
+}
+
+func (h *hashReader) hash() string {
+	return hex.EncodeToString(h.buf.Bytes())
+}
+
+func hashAndBroadcast(r HashReader) error {
+	hash := r.hash()
+	fmt.Println(hash)
+
+	return broadcast(r)
+}
+
+func broadcast(r io.Reader) error {
+	b, err := io.ReadAll(r)
+	if err != nil {
+		return err
+	}
+
+	fmt.Println("string to print: ", string(b))
+	return nil
+}
